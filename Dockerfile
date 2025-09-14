@@ -1,17 +1,15 @@
-# Use Node.js 18 Alpine for smaller footprint
-FROM node:18-alpine
+# Use Node.js 18 on Ubuntu (known working base)
+FROM node:18-bullseye-slim
 
 # Install system dependencies
-RUN apk add --no-cache \
+RUN apt-get update && apt-get install -y \
     python3 \
-    py3-pip \
+    python3-pip \
     ffmpeg \
     curl \
     wget \
-    bash
-
-# Install yt-dlp
-RUN pip3 install --no-cache-dir yt-dlp
+    && rm -rf /var/lib/apt/lists/* \
+    && pip3 install --no-cache-dir yt-dlp
 
 # Set working directory
 WORKDIR /app
@@ -19,7 +17,6 @@ WORKDIR /app
 # Set environment variables
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_OPTIONS="--max-old-space-size=1024"
 
 # Copy package files
 COPY package*.json ./
@@ -30,8 +27,8 @@ RUN npm ci --no-audit --no-fund
 # Copy source code
 COPY . .
 
-# Simple build command
-RUN npm run build
+# Build with memory limit
+RUN NODE_OPTIONS="--max-old-space-size=1536" npm run build
 
 # Remove dev dependencies after build
 RUN npm prune --production

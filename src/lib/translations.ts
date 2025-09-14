@@ -38,6 +38,7 @@ export interface Translations {
   downloadingMp3: string;
   completed: string;
   converting: string;
+  percentComplete: string;
 
   // Instructions
   instructionsTitle: string;
@@ -105,6 +106,7 @@ export const translations: Record<Language, Translations> = {
     downloadingMp3: 'Downloading MP3 file...',
     completed: 'Conversion completed!',
     converting: 'Converting...',
+    percentComplete: '% Complete',
 
     // Instructions
     instructionsTitle: 'How to use:',
@@ -171,6 +173,7 @@ export const translations: Record<Language, Translations> = {
     downloadingMp3: 'MP3 파일 다운로드 중...',
     completed: '변환 완료!',
     converting: '변환 중...',
+    percentComplete: '% 완료',
 
     // Instructions
     instructionsTitle: '사용 방법:',

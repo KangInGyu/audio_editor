@@ -77,23 +77,40 @@ export default function YouTubeConverter({
 
       // Get filename from response headers if available
       const contentDisposition = response.headers.get('Content-Disposition');
-      let filename = 'converted.mp3';
+      let filename = 'youtube_converted.mp3';
       if (contentDisposition) {
-        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+        const filenameMatch = contentDisposition.match(/filename[*]?=['"]?([^'";]+)['"]?/i);
         if (filenameMatch) {
-          filename = filenameMatch[1];
+          filename = filenameMatch[1].replace(/['"]/g, '');
         }
       }
 
+      // Check if response has content
       const blob = await response.blob();
+      if (blob.size === 0) {
+        throw new Error('Downloaded file is empty');
+      }
+
       const downloadUrl = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = downloadUrl;
       a.download = filename;
+      a.style.display = 'none';
       document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(downloadUrl);
-      document.body.removeChild(a);
+
+      // Force download with user gesture
+      try {
+        a.click();
+      } catch (e) {
+        // Fallback for some browsers
+        window.open(downloadUrl, '_blank');
+      }
+
+      // Clean up
+      setTimeout(() => {
+        window.URL.revokeObjectURL(downloadUrl);
+        document.body.removeChild(a);
+      }, 100);
 
       setProgress(t.completed);
       setDownloadProgress(100);
@@ -152,7 +169,7 @@ export default function YouTubeConverter({
 
           {downloadProgress > 0 && (
             <div className="text-sm text-blue-600 mt-2 text-center">
-              {Math.round(downloadProgress)}% 완료
+              {Math.round(downloadProgress)}{t.percentComplete}
             </div>
           )}
         </div>

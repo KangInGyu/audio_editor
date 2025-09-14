@@ -19,6 +19,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS="--max-old-space-size=2048"
+ENV CI=true
+ENV SKIP_ENV_VALIDATION=true
 
 # Copy package files first for better caching
 COPY package*.json ./
@@ -28,6 +30,9 @@ RUN npm ci --maxsockets 1 --prefer-offline
 
 # Copy source code
 COPY . .
+
+# Clear any existing build artifacts
+RUN rm -rf .next
 
 # Build with increased memory and verbose output
 RUN NODE_OPTIONS="--max-old-space-size=2048" npm run build

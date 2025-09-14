@@ -1,4 +1,4 @@
-# Use Node.js 18 on Ubuntu (known working base)
+# Use Node.js 18 runtime only
 FROM node:18-bullseye-slim
 
 # Install system dependencies
@@ -18,23 +18,17 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Copy package files
+# Copy pre-built files
 COPY package*.json ./
+COPY .next/standalone ./
+COPY .next/static ./.next/static
+COPY public ./public
 
-# Install all dependencies (needed for build)
-RUN npm ci --no-audit --no-fund
-
-# Copy source code
-COPY . .
-
-# Build with memory limit
-RUN NODE_OPTIONS="--max-old-space-size=1536" npm run build
-
-# Remove dev dependencies after build
-RUN npm prune --production
+# Install production dependencies only
+RUN npm ci --only=production --no-audit --no-fund
 
 # Expose port
 EXPOSE 3000
 
 # Start application
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

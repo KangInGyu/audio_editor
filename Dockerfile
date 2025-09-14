@@ -1,13 +1,15 @@
-# Use Node.js 18 Alpine for smaller size
-FROM node:18-alpine
+# Use Node.js 18 on Ubuntu for better package support
+FROM node:18-bullseye-slim
 
-# Install system dependencies including yt-dlp, ffmpeg, and pandoc
-RUN apk add --no-cache \
+# Update package list and install system dependencies
+RUN apt-get update && apt-get install -y \
     python3 \
-    py3-pip \
+    python3-pip \
     ffmpeg \
     pandoc \
     curl \
+    wget \
+    && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir yt-dlp
 
 # Set working directory

@@ -117,34 +117,8 @@ export default function YouTubeConverter({
     }
   };
 
-  // Check if we're in production (Vercel)
-  const isProduction = process.env.NODE_ENV === 'production';
-
   return (
     <div className="space-y-6">
-      {/* Vercel Limitation Warning */}
-      {isProduction && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <div className="flex items-start space-x-3">
-            <div className="text-yellow-500 text-xl">⚠️</div>
-            <div>
-              <h4 className="font-medium text-yellow-800 mb-2">Service Temporarily Unavailable</h4>
-              <p className="text-sm text-yellow-700 mb-3">
-                YouTube to MP3 conversion is currently unavailable on this hosted version due to platform limitations.
-              </p>
-              <div className="text-sm text-yellow-700">
-                <strong>Alternative solutions:</strong>
-                <ul className="list-disc list-inside mt-1 space-y-1">
-                  <li>Use desktop applications like <code className="bg-yellow-100 px-1 rounded">yt-dlp</code></li>
-                  <li>Use browser extensions for YouTube downloading</li>
-                  <li>Try other file conversion features available on this site</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           {t.youtubeUrl}
@@ -155,7 +129,7 @@ export default function YouTubeConverter({
           onChange={(e) => setUrl(e.target.value)}
           placeholder={t.youtubePlaceholder}
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
-          disabled={isConverting || isProduction}
+          disabled={isConverting}
         />
       </div>
 
@@ -186,12 +160,10 @@ export default function YouTubeConverter({
 
       <button
         onClick={handleConvert}
-        disabled={isConverting || !url.trim() || isProduction}
+        disabled={isConverting || !url.trim()}
         className="w-full px-6 py-3 text-white font-medium bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        {isProduction ? (
-          'Service Unavailable on Vercel'
-        ) : isConverting ? (
+        {isConverting ? (
           <span className="flex items-center justify-center space-x-2">
             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
             <span>{t.converting}</span>

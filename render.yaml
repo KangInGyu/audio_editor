@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: fileconv
+    runtime: docker
+    plan: free
+    region: oregon
+    repo: https://github.com/KangInGyu/fileconv.git
+    branch: main
+    dockerfilePath: ./Dockerfile
+    scaling:
+      minInstances: 1
+      maxInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000

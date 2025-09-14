@@ -4,8 +4,6 @@ const nextConfig = {
   reactStrictMode: false,
   // Silence workspace root warning
   outputFileTracingRoot: __dirname,
-  // Enable standalone output for Docker
-  output: 'standalone',
   // Webpack optimization for Docker builds
   webpack: (config, { isServer }) => {
     // Reduce memory usage during build

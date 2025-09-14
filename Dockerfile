@@ -1,4 +1,4 @@
-# Use Node.js 18 runtime only
+# Use Node.js 18
 FROM node:18-bullseye-slim
 
 # Install system dependencies
@@ -18,17 +18,23 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Copy pre-built files
+# Copy package files
 COPY package*.json ./
-COPY .next/standalone ./
-COPY .next/static ./.next/static
-COPY public ./public
 
-# Install production dependencies only
-RUN npm ci --only=production --no-audit --no-fund
+# Install all dependencies
+RUN npm ci --no-audit --no-fund
+
+# Copy source code
+COPY . .
+
+# Build application
+RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --production
 
 # Expose port
 EXPOSE 3000
 
 # Start application
-CMD ["node", "server.js"]
+CMD ["npm", "start"]

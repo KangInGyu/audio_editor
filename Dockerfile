@@ -1,5 +1,5 @@
 # Use Node.js 18 on Ubuntu for better package support
-FROM node:18-bullseye-slim
+FROM node:18-bullseye
 
 # Update package list and install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -15,23 +15,24 @@ RUN apt-get update && apt-get install -y \
 # Set working directory
 WORKDIR /app
 
-# Set environment variables
+# Set environment variables for build
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_OPTIONS="--max-old-space-size=2048"
 
-# Copy package files
+# Copy package files first for better caching
 COPY package*.json ./
 
-# Install all dependencies (including dev dependencies for build)
-RUN npm ci
+# Install dependencies with increased memory
+RUN npm ci --maxsockets 1 --prefer-offline
 
 # Copy source code
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build with increased memory and verbose output
+RUN NODE_OPTIONS="--max-old-space-size=2048" npm run build
 
-# Remove dev dependencies after build
+# Clean up dev dependencies
 RUN npm prune --production
 
 # Expose port

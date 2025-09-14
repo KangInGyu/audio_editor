@@ -1,16 +1,22 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ['yt-dlp']
-  },
-  // Disable strict mode for production builds
+  // Disable strict mode for stability
   reactStrictMode: false,
   // Optimize for production
   swcMinify: true,
-  // Configure build output
-  output: 'standalone',
   // Silence workspace root warning
-  outputFileTracingRoot: process.cwd(),
+  outputFileTracingRoot: __dirname,
+  // Webpack optimization for Docker builds
+  webpack: (config, { isServer }) => {
+    // Reduce memory usage during build
+    config.optimization = {
+      ...config.optimization,
+      minimize: true,
+    }
+    return config
+  },
+  // Disable source maps in production to save memory
+  productionBrowserSourceMaps: false,
 }
 
 module.exports = nextConfig

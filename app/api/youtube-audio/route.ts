@@ -136,7 +136,7 @@ export async function POST(request: Request) {
       'ogg': 'audio/ogg'
     };
 
-    headers.set('Content-Type', contentTypes[actualFormat] || 'audio/wav');
+    headers.set('Content-Type', contentTypes[actualFormat as keyof typeof contentTypes] || 'audio/wav');
     headers.set('Content-Disposition', `attachment; filename="youtube_audio.${actualFormat}"`);
 
     return new NextResponse(audioFile, { headers });

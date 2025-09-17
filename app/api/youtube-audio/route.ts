@@ -139,7 +139,7 @@ export async function POST(request: Request) {
     headers.set('Content-Type', contentTypes[actualFormat as keyof typeof contentTypes] || 'audio/wav');
     headers.set('Content-Disposition', `attachment; filename="youtube_audio.${actualFormat}"`);
 
-    return new NextResponse(audioFile, { headers });
+    return new NextResponse(new Blob([audioFile]), { headers });
 
   } catch (error) {
     console.error('YouTube audio extraction error:', error);

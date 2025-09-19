@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'dart:io';
+import 'main.dart';
+
+class AudioPlayerPage extends StatefulWidget {
+  const AudioPlayerPage({super.key});
+
+  @override
+  State<AudioPlayerPage> createState() => _AudioPlayerPageState();
+}
+
+class _AudioPlayerPageState extends State<AudioPlayerPage> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  List<FileSystemEntity> _audioFiles = [];
+  bool _isLoading = false;
+  Duration _duration = Duration.zero;
+  Duration _position = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAudioPlayer();
+    _loadAudioFiles();
+  }
+
+  void _setupAudioPlayer() {
+    _audioPlayer.onDurationChanged.listen((duration) {
+      setState(() {
+        _duration = duration;
+      });
+    });
+
+    _audioPlayer.onPositionChanged.listen((position) {
+      setState(() {
+        _position = position;
+      });
+    });
+
+    _audioPlayer.onPlayerStateChanged.listen((state) {
+      context.read<AudioPlayerState>().setPlaying(state == PlayerState.playing);
+    });
+  }
+
+  Future<void> _loadAudioFiles() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final externalDir = await getExternalStorageDirectory();
+      final musicDir = Directory('/storage/emulated/0/Music');
+      final downloadDir = Directory('/storage/emulated/0/Download');
+
+      List<FileSystemEntity> files = [];
+
+      if (await musicDir.exists()) {
+        files.addAll(await _getAudioFiles(musicDir));
+      }
+
+      if (await downloadDir.exists()) {
+        files.addAll(await _getAudioFiles(downloadDir));
+      }
+
+      setState(() {
+        _audioFiles = files;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading files: $e')),
+        );
+      }
+    }
+  }
+
+  Future<List<FileSystemEntity>> _getAudioFiles(Directory dir) async {
+    final audioExtensions = ['.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg'];
+    final files = await dir.list().toList();
+
+    return files.where((file) {
+      if (file is File) {
+        final extension = file.path.toLowerCase().substring(file.path.lastIndexOf('.'));
+        return audioExtensions.contains(extension);
+      }
+      return false;
+    }).toList();
+  }
+
+  Future<void> _playAudio(String filePath) async {
+    try {
+      await _audioPlayer.play(DeviceFileSource(filePath));
+      context.read<AudioPlayerState>().setCurrentFile(filePath);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error playing file: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _pauseAudio() async {
+    await _audioPlayer.pause();
+  }
+
+  Future<void> _stopAudio() async {
+    await _audioPlayer.stop();
+    context.read<AudioPlayerState>().setCurrentFile(null);
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AudioPlayerState>(
+      builder: (context, playerState, child) {
+        return Expanded(
+          child: Column(
+            children: [
+              // Audio Controls
+              if (playerState.currentFile != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text(
+                        playerState.currentFile!.split('/').last,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      Slider(
+                        min: 0,
+                        max: _duration.inSeconds.toDouble(),
+                        value: _position.inSeconds.toDouble(),
+                        onChanged: (value) async {
+                          final position = Duration(seconds: value.toInt());
+                          await _audioPlayer.seek(position);
+                        },
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(_formatDuration(_position)),
+                          Text(_formatDuration(_duration)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            onPressed: _stopAudio,
+                            icon: const Icon(Icons.stop),
+                          ),
+                          IconButton(
+                            onPressed: playerState.isPlaying ? _pauseAudio : () => _playAudio(playerState.currentFile!),
+                            icon: Icon(playerState.isPlaying ? Icons.pause : Icons.play_arrow),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+              ],
+
+              // File List
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _audioFiles.isEmpty
+                        ? const Center(
+                            child: Text('No audio files found.\nPlace audio files in Music or Download folder.'),
+                          )
+                        : ListView.builder(
+                            itemCount: _audioFiles.length,
+                            itemBuilder: (context, index) {
+                              final file = _audioFiles[index];
+                              final fileName = file.path.split('/').last;
+                              final isCurrentFile = playerState.currentFile == file.path;
+
+                              return ListTile(
+                                leading: Icon(
+                                  Icons.music_note,
+                                  color: isCurrentFile ? Colors.blue : null,
+                                ),
+                                title: Text(
+                                  fileName,
+                                  style: TextStyle(
+                                    fontWeight: isCurrentFile ? FontWeight.bold : FontWeight.normal,
+                                    color: isCurrentFile ? Colors.blue : null,
+                                  ),
+                                ),
+                                onTap: () => _playAudio(file.path),
+                              );
+                            },
+                          ),
+              ),
+
+              // Refresh Button
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: ElevatedButton(
+                  onPressed: _loadAudioFiles,
+                  child: const Text('Refresh Files'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+}

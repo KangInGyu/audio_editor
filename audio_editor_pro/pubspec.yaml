@@ -1,0 +1,38 @@
+name: audio_editor_pro
+description: Simple Android audio editor
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.1.0 <4.0.0'
+  flutter: ">=3.13.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Audio processing
+  audioplayers: ^5.2.1
+  just_audio: ^0.9.35
+  audio_session: ^0.1.16
+
+  # File handling
+  path_provider: ^2.1.1
+  permission_handler: ^11.0.1
+
+  # UI
+  cupertino_icons: ^1.0.2
+
+  # State management
+  provider: ^6.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  mockito: ^5.4.2
+  build_runner: ^2.4.7
+  hive_generator: ^2.0.1
+
+flutter:
+  uses-material-design: true

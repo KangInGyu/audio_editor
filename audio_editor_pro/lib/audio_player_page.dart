@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter/services.dart';
 import 'dart:io';
 import 'main.dart';
 
@@ -13,9 +14,17 @@ class AudioPlayerPage extends StatefulWidget {
   State<AudioPlayerPage> createState() => _AudioPlayerPageState();
 }
 
+class AudioFile {
+  final String name;
+  final String path;
+  final bool isAsset;
+
+  AudioFile({required this.name, required this.path, required this.isAsset});
+}
+
 class _AudioPlayerPageState extends State<AudioPlayerPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  List<FileSystemEntity> _audioFiles = [];
+  List<AudioFile> _audioFiles = [];
   bool _isLoading = false;
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
@@ -51,22 +60,57 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
     });
 
     try {
-      final externalDir = await getExternalStorageDirectory();
+      List<AudioFile> allFiles = [];
+
+      // Load bundled sample audio files
+      const sampleFiles = [
+        'assets/audio/sample_440hz.mp3',
+        'assets/audio/sample_880hz.mp3',
+        'assets/audio/sample_1320hz.mp3',
+      ];
+
+      for (String assetPath in sampleFiles) {
+        try {
+          await rootBundle.load(assetPath);
+          final fileName = assetPath.split('/').last;
+          allFiles.add(AudioFile(
+            name: fileName.replaceAll('.mp3', '').replaceAll('sample_', 'Sample ').replaceAll('hz', ' Hz'),
+            path: assetPath,
+            isAsset: true,
+          ));
+        } catch (e) {
+          print('Could not load asset: $assetPath');
+        }
+      }
+
+      // Load external storage files
       final musicDir = Directory('/storage/emulated/0/Music');
       final downloadDir = Directory('/storage/emulated/0/Download');
 
-      List<FileSystemEntity> files = [];
-
       if (await musicDir.exists()) {
-        files.addAll(await _getAudioFiles(musicDir));
+        final musicFiles = await _getAudioFiles(musicDir);
+        for (var file in musicFiles) {
+          allFiles.add(AudioFile(
+            name: file.path.split('/').last,
+            path: file.path,
+            isAsset: false,
+          ));
+        }
       }
 
       if (await downloadDir.exists()) {
-        files.addAll(await _getAudioFiles(downloadDir));
+        final downloadFiles = await _getAudioFiles(downloadDir);
+        for (var file in downloadFiles) {
+          allFiles.add(AudioFile(
+            name: file.path.split('/').last,
+            path: file.path,
+            isAsset: false,
+          ));
+        }
       }
 
       setState(() {
-        _audioFiles = files;
+        _audioFiles = allFiles;
         _isLoading = false;
       });
     } catch (e) {
@@ -94,10 +138,14 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
     }).toList();
   }
 
-  Future<void> _playAudio(String filePath) async {
+  Future<void> _playAudio(AudioFile audioFile) async {
     try {
-      await _audioPlayer.play(DeviceFileSource(filePath));
-      context.read<AudioPlayerState>().setCurrentFile(filePath);
+      if (audioFile.isAsset) {
+        await _audioPlayer.play(AssetSource(audioFile.path.replaceFirst('assets/', '')));
+      } else {
+        await _audioPlayer.play(DeviceFileSource(audioFile.path));
+      }
+      context.read<AudioPlayerState>().setCurrentFile(audioFile.path);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -167,7 +215,13 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
                             icon: const Icon(Icons.stop),
                           ),
                           IconButton(
-                            onPressed: playerState.isPlaying ? _pauseAudio : () => _playAudio(playerState.currentFile!),
+                            onPressed: playerState.isPlaying ? _pauseAudio : () {
+                              final currentFile = _audioFiles.firstWhere(
+                                (file) => file.path == playerState.currentFile,
+                                orElse: () => _audioFiles.first,
+                              );
+                              _playAudio(currentFile);
+                            },
                             icon: Icon(playerState.isPlaying ? Icons.pause : Icons.play_arrow),
                           ),
                         ],
@@ -184,28 +238,34 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
                     ? const Center(child: CircularProgressIndicator())
                     : _audioFiles.isEmpty
                         ? const Center(
-                            child: Text('No audio files found.\nPlace audio files in Music or Download folder.'),
+                            child: Text('No audio files found.\nSample files should be available.'),
                           )
                         : ListView.builder(
                             itemCount: _audioFiles.length,
                             itemBuilder: (context, index) {
                               final file = _audioFiles[index];
-                              final fileName = file.path.split('/').last;
                               final isCurrentFile = playerState.currentFile == file.path;
 
                               return ListTile(
                                 leading: Icon(
-                                  Icons.music_note,
-                                  color: isCurrentFile ? Colors.blue : null,
+                                  file.isAsset ? Icons.audiotrack : Icons.music_note,
+                                  color: isCurrentFile ? Colors.blue : (file.isAsset ? Colors.green : null),
                                 ),
                                 title: Text(
-                                  fileName,
+                                  file.name,
                                   style: TextStyle(
                                     fontWeight: isCurrentFile ? FontWeight.bold : FontWeight.normal,
                                     color: isCurrentFile ? Colors.blue : null,
                                   ),
                                 ),
-                                onTap: () => _playAudio(file.path),
+                                subtitle: Text(
+                                  file.isAsset ? 'Sample Audio' : 'Device Storage',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: file.isAsset ? Colors.green : Colors.grey,
+                                  ),
+                                ),
+                                onTap: () => _playAudio(file),
                               );
                             },
                           ),

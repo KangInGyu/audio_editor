@@ -73,8 +73,16 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
         try {
           await rootBundle.load(assetPath);
           final fileName = assetPath.split('/').last;
+          String displayName = fileName.replaceAll('.mp3', '').replaceAll('sample_', '').replaceAll('hz', 'Hz');
+          if (displayName == '440Hz') {
+            displayName = '테스트 톤 440Hz (라음)';
+          } else if (displayName == '880Hz') {
+            displayName = '테스트 톤 880Hz (라음 옥타브)';
+          } else if (displayName == '1320Hz') {
+            displayName = '테스트 톤 1320Hz (높은음)';
+          }
           allFiles.add(AudioFile(
-            name: fileName.replaceAll('.mp3', '').replaceAll('sample_', 'Sample ').replaceAll('hz', ' Hz'),
+            name: displayName,
             path: assetPath,
             isAsset: true,
           ));
@@ -173,10 +181,14 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AudioPlayerState>(
-      builder: (context, playerState, child) {
-        return Expanded(
-          child: Column(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('오디오 플레이어'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: Consumer<AudioPlayerState>(
+        builder: (context, playerState, child) {
+          return Column(
             children: [
               // Audio Controls
               if (playerState.currentFile != null) ...[
@@ -259,7 +271,7 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  file.isAsset ? 'Sample Audio' : 'Device Storage',
+                                  file.isAsset ? '샘플 오디오 (테스트용)' : '기기 저장소',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: file.isAsset ? Colors.green : Colors.grey,
@@ -280,9 +292,9 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
                 ),
               ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

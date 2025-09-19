@@ -50,7 +50,9 @@ class _AudioPlayerPageState extends State<AudioPlayerPage> {
     });
 
     _audioPlayer.onPlayerStateChanged.listen((state) {
-      context.read<AudioPlayerState>().setPlaying(state == PlayerState.playing);
+      if (mounted) {
+        context.read<AudioPlayerState>().setPlaying(state == PlayerState.playing);
+      }
     });
   }
 

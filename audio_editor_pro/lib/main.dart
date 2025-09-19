@@ -53,63 +53,131 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        backgroundColor: Colors.blueAccent,
+        foregroundColor: Colors.white,
+        title: const Text('Audio Editor Pro'),
+        elevation: 0,
       ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
-              'Simple Audio Editor',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              'Audio Editor Pro',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.blueAccent),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             const Text(
-              'Android 전용 간단한 오디오 편집기',
+              '전문가급 오디오 편집 도구',
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 40),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const AudioPlayerPage()),
-                );
-              },
-              icon: const Icon(Icons.music_note),
-              label: const Text('오디오 플레이어 열기'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                textStyle: const TextStyle(fontSize: 16),
+
+            // 유튜브 변환 버튼
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('유튜브 변환 기능을 준비 중입니다')),
+                  );
+                },
+                icon: const Icon(Icons.video_library, color: Colors.red),
+                label: const Text('🎬 유튜브 변환'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  backgroundColor: Colors.red.shade50,
+                  foregroundColor: Colors.red.shade700,
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('오디오 편집 기능은 준비 중입니다')),
-                );
-              },
-              icon: const Icon(Icons.edit),
-              label: const Text('오디오 편집'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                textStyle: const TextStyle(fontSize: 16),
+
+            const SizedBox(height: 16),
+
+            // 파일 로드 버튼
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const AudioPlayerPage()),
+                  );
+                },
+                icon: const Icon(Icons.folder_open, color: Colors.blue),
+                label: const Text('📁 파일 로드'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  backgroundColor: Colors.blue.shade50,
+                  foregroundColor: Colors.blue.shade700,
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('녹음 기능은 준비 중입니다')),
-                );
-              },
-              icon: const Icon(Icons.mic),
-              label: const Text('오디오 녹음'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                textStyle: const TextStyle(fontSize: 16),
+
+            const SizedBox(height: 16),
+
+            // 녹음 버튼
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('녹음 기능을 준비 중입니다')),
+                  );
+                },
+                icon: const Icon(Icons.mic, color: Colors.green),
+                label: const Text('🎤 녹음'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  backgroundColor: Colors.green.shade50,
+                  foregroundColor: Colors.green.shade700,
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            // 프리미엄 안내
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.orange.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.orange.shade600),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '무료 버전 제한',
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange.shade700),
+                        ),
+                        Text(
+                          '30초 이상 음원은 처음 30초만 편집 가능',
+                          style: TextStyle(fontSize: 12, color: Colors.orange.shade600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
